@@ -3,13 +3,152 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
   <title>Document</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+    *{
+      padding: 0;
+      margin: 0;
+      box-sizing: border-box;
+    }
+    
+    html,body{
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+    
+    .card{
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background-color: rgb(10,20,10);
+      z-index: 5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      gap: 20px;
+      color: white;
+      font-size: clamp(15px,10vw,22px);
+    }
+    
+  </style>
+</head>
 <body>
-     <script>
-     alert('site undermaintainance \n thank you');
-     window.location.href = "https://cipha.netlify.app/";
-    </script>
-  </div>
+  <canvas id="canvas">
+    <p>device not compatible</p>
+  </canvas>
+  <script>
+    const canvas = document.getElementById('canvas');
+    const name = window.prompt("username");
+    const rounds = Number(window.prompt('how my attempts do you want?'));
+    
+    const scores = {
+      "username": name || "gamer"+'1234556'[Math.floor(Math.random() * 6)] + '789abcdef'[Math.floor(Math.random() * 9)],
+      "computer": 0,
+      'cpName': "bot"+'1234556'[Math.floor(Math.random() * 6)] + '789abcdef'[Math.floor(Math.random() * 9)],
+      'userScore':0,
+      "rounds":0,
+      "rInit": rounds || 5,
+      "u_true":[],
+      'c_true':[]
+    }
+  
+  
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    canvas.style.background = 'lightblue';
+    const pencil = canvas.getContext('2d');
+    let posX = Math.floor(Math.random() * window.innerWidth);
+    let posY = Math.floor(Math.random() * window.innerHeight);
+    pencil.fillStyle = 'green';
+    pencil.fillRect(posX,posY,40,40)
+    canvas.addEventListener('click' , (e) =>{
+      console.log(e)
+      if(scores.rounds === scores.rInit){
+        
+        
+        alert('game over!');
+        
+        const report = document.createElement('div');
+        report.className = 'card';
+        report.innerHTML = `
+         <h1>game over</h1>
+        `;
+        
+        setTimeout(() =>{
+          report.innerHTML = '';
+          const userr = document.createElement('section');
+          const winner = document.createElement('section');
+          const play = document.createElement('button');
+          userr.className = 'userr';
+          userr.innerHTML = `
+           <p><b><u>${scores.username}  </u></b> vs. <b><u>   ${scores.cpName}</u></b></p>
+                    score(${scores.userScore})  &nbsp; &nbsp; &nbsp;     score(${scores.computer}) <br>
+                    
+                    
+                    &nbsp; &nbsp; <br /> <br /><b>[your click timeStamp: ]</b> <br><br> ${scores.u_true.join('<br>')} <br> <br>
+                    &nbsp; &nbsp; <br /> <br /><b>[${scores.cpName} click timeStamp:]</b> <br><br> ${scores.c_true.join('<br>')} <br><br>
+          `;
+          
+        
+          if(scores.computer > scores.userScore){
+            winner.textContent = scores.cpName + ' wins';
+          }else if(scores.computer < scores.userScore){
+            winner.textContent = scores.username + ' you are the winner! ';
+          }else{
+            winner.textContent = 'draw';
+          }
+          play.style.width = 200+"px";
+          play.style.height = 50+'px';
+          play.textContent = 'try again';
+          play.onclick = () => {
+            
+            window.location.href = window.location.href;
+          }
+          
+          report.append(userr,winner,play)
+        } , 1000);
+        
+        document.body.appendChild(report)
+        return;
+      }
+      
+      scores.rounds++;
+      
+      const x = e.offsetX;
+      const y = e.offsetY
+      if(x % posX  <= 30 && y % posY <= 30) {
+        navigator.vibrate(1100)
+        scores.userScore++;
+        scores.u_true.push('matched at ' + e.timeStamp);
+        scores.c_true.push('!matched at ' + e.timeStamp)
+        let cpS = scores?.computer === 0 ? 0 :  scores.computer--;
+      }else{
+        scores.computer++;
+        scores.u_true.push('!matched at ' + e.timeStamp);
+        scores.c_true.push('matched at ' + e.timeStamp)
+        let uS = scores?.userScore === 0 ? 0 : scores.userScore--;
+        //console.log(x % posX)
+      }
+      console.log(scores)
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight; 
+      pencil.fillStyle = 'red';
+      pencil.fillRect(x , y , 40 , 40)
+      pencil.clearRect(x,y,40,40)
+      
+    posX = Math.floor(Math.random() * window.innerWidth);
+    posY = Math.floor(Math.random() * window.innerHeight);
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight; 
+      pencil.fillStyle = 'green';
+      pencil.fillRect(posX , posY , 40 , 40)
+    })
+  </script>
 </body>
 </html>
